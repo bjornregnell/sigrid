@@ -13,7 +13,14 @@ trait WebServer {
   def routes: Route
 
   def prompt: String = "server> "
-  def getCmd() = Option(StdIn.readLine(prompt)).getOrElse("?").trim.toLowerCase
+  def getCmd(): String = Option(StdIn.readLine(prompt)) match {
+    case Some(line) => line.trim.toLowerCase
+    case None =>
+      // No terminal (e.g. a systemd service, stdin is /dev/null): serve until the process is stopped
+      // (SIGTERM), instead of looping on end-of-file.
+      Thread.sleep(Long.MaxValue)
+      "stop"
+  }
 
   def startMsg(host: String, port: Int): String =
     s"Server online at http://$host:$port/\nType ? for help"

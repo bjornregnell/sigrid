@@ -1,0 +1,31 @@
+# sigrid as a systemd system service, run by the unprivileged system user srv (no login, no password, no sudo).
+# Installed by bin/deploy.sh to /etc/systemd/system/sigrid.service. Code: /srv/sigrid/sigrid.jar (root-owned).
+# No state on disk: queues live in memory, as before. Output goes to the journal: journalctl -u sigrid -f
+[Unit]
+Description=sigrid TA queue (port 8091)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=srv
+Group=srv
+WorkingDirectory=/srv/sigrid
+ExecStart=/usr/lib/jvm/java-21-openjdk-amd64/bin/java -Xmx512m -jar /srv/sigrid/sigrid.jar 0.0.0.0 8091
+Restart=on-failure
+RestartSec=10
+MemoryMax=1G
+Nice=5
+# Sandbox: no /home, read-only system, nothing writable.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+
+[Install]
+WantedBy=multi-user.target

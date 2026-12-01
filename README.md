@@ -45,3 +45,14 @@ When sigrid is running it responds to the following requests:
 
 
 
+
+## Running as a service
+
+In production sigrid runs as a systemd service under an unprivileged system user `srv` (no login, no
+password, no sudo), sandboxed: no access to `/home`, read-only system, nothing writable, memory capped,
+restarted on failure, started at boot. It keeps no state on disk (queues are in memory).
+
+- Deploy (builds one jar with `sbt assembly`, installs it to `/srv/sigrid`, restarts): `bin/deploy.sh`
+- First time also: `sudo systemctl enable sigrid`
+- Status: `systemctl status sigrid`; output: `journalctl -u sigrid -f`; restart: `sudo systemctl restart sigrid`
+- Without a terminal the server ignores the `server>` prompt and runs until stopped.
